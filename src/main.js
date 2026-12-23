@@ -10,9 +10,12 @@ const { pathToFileURL } = require('url');
 const yaml = require('js-yaml');
 
 const FAST = !!process.env.MARGARET_FAST;           // npm run test-story
-const PRETEND_DATE = process.env.MARGARET_PRETEND_DATE; // npm run test-hidden
+const PRETEND_DATE = process.env.MARGARET_PRETEND_DATE; // e.g. 2027-06-15, to test appear_on
 
-if (FAST) app.setPath('userData', path.join(app.getPath('appData'), 'Margaret-test' + (process.env.MARGARET_TEST_ID || '')));
+if (FAST) {   // tests keep their own saved progress
+  const name = 'Margaret-test' + (process.env.MARGARET_TEST_ID || '');
+  app.setPath('userData', path.join(app.getPath('appData'), name));
+}
 
 // Only one Margaret at a time.
 if (!app.requestSingleInstanceLock()) { app.quit(); }
@@ -29,14 +32,20 @@ let waitTimer = null;
 // ---------- saved state ----------
 const stateFile = () => path.join(app.getPath('userData'), 'progress.json');
 function readState() {
-  try { return JSON.parse(fs.readFileSync(stateFile(), 'utf8')); } catch { return {}; }
+  try {
+    return JSON.parse(fs.readFileSync(stateFile(), 'utf8'));
+  } catch { return {}; }
 }
 function writeState(s) {
   fs.mkdirSync(path.dirname(stateFile()), { recursive: true });
   fs.writeFileSync(stateFile(), JSON.stringify(s, null, 2));
 }
 let stealPref = null;   // cached: read 8 times a second
-function patchState(patch) { const s = { ...readState(), ...patch }; writeState(s); stealPref = s.stealCursor !== false; return s; }
+function patchState(patch) {
+  const s = { ...readState(), ...patch };
+  writeState(s);
+  stealPref = s.stealCursor !== false;
+}
 
 // ---------- config ----------
 function loadConfig() {
@@ -105,7 +114,10 @@ function run() {
     const s = $.NSString.alloc.initWithDataEncoding(data, $.NSUTF8StringEncoding).js;
     const lines = s.trim().split('\\n');
     const p = lines[lines.length - 1].split(' ');
-    if (p.length == 2) { $.CGWarpMouseCursorPosition({ x: +p[0], y: +p[1] }); $.CGAssociateMouseAndMouseCursorPosition(true); }
+    if (p.length == 2) {
+      $.CGWarpMouseCursorPosition({ x: +p[0], y: +p[1] });
+      $.CGAssociateMouseAndMouseCursorPosition(true);
+    }
   }
 }`;
   const file = path.join(os.tmpdir(), 'margaret-paws.js');
@@ -163,7 +175,8 @@ function createWindow() {
       if (process.env.MARGARET_SHOT_CLOSE) {
         const p = await win.webContents.executeJavaScript('window.__m ? [window.__m.x, window.__m.y] : null');
         if (!p) return;
-        img = await win.webContents.capturePage({ x: Math.max(0, Math.round(p[0] - 170)), y: Math.max(0, Math.round(p[1] - 200)), width: 340, height: 220 });
+        const x = Math.max(0, Math.round(p[0] - 170)), y = Math.max(0, Math.round(p[1] - 200));
+        img = await win.webContents.capturePage({ x, y, width: 340, height: 220 });
       } else {
         img = (await win.webContents.capturePage()).resize({ width: 1200 });
       }
@@ -173,9 +186,7 @@ function createWindow() {
 
   const fit = () => {
     if (!win || win.isDestroyed()) return;
-    const w = screen.getPrimaryDisplay().workArea;
-    win.setBounds(w);
-    win.webContents.send('bounds', w);
+    win.setBounds(screen.getPrimaryDisplay().workArea);
   };
   screen.on('display-metrics-changed', fit);
   screen.on('display-added', fit);
@@ -211,8 +222,9 @@ function menuTemplate() {
   // duck and rock on demand (greyed out until the story is over or skipped)
   const antics = config.antics || {};
   const fun = [];
-  if (antics.duck !== false) fun.push({ label: 'Send in the duck', enabled: !inStory, click: () => win?.webContents.send('antic', 'duck') });
-  if (antics.rock !== false) fun.push({ label: 'Give her a rock', enabled: !inStory, click: () => win?.webContents.send('antic', 'rock') });
+  const antic = (name) => () => win?.webContents.send('antic', name);
+  if (antics.duck !== false) fun.push({ label: 'Send in the duck', enabled: !inStory, click: antic('duck') });
+  if (antics.rock !== false) fun.push({ label: 'Give her a rock', enabled: !inStory, click: antic('rock') });
   if (fun.length) items.splice(2, 0, ...fun, { type: 'separator' });
   if (config.mischief?.steal_cursor !== false) {
     items.push({
@@ -225,7 +237,9 @@ function menuTemplate() {
   if (FAST || !app.isPackaged) {
     items.push({ type: 'separator' });
     items.push({ label: 'Test: play next scene now', click: () => win?.webContents.send('skip') });
-    items.push({ label: 'Test: reload story.yaml', click: () => { config = loadConfig(); win?.reload(); } });
+    items.push({ label: 'Test: reload story.yaml', click: () => {
+      config = loadConfig(); win?.reload();
+    } });
   }
   items.push({ type: 'separator' });
   items.push({ label: 'Quit', role: 'quit' });
@@ -269,7 +283,9 @@ function setLoginItem(on) {
 
 function appear() {
   if (win) return;
-  if (waitTimer) { clearInterval(waitTimer); waitTimer = null; }
+  if (waitTimer) {
+    clearInterval(waitTimer); waitTimer = null;
+  }
   tray = new Tray(pawImage());
   tray.setToolTip(config.character?.name || 'Margaret');
   buildMenu();
@@ -281,14 +297,17 @@ function checkTime() {
 }
 
 // ---------- IPC ----------
-ipcMain.handle('get-config', () => ({
-  config,
-  storyUrl: pathToFileURL(storyDir + path.sep).href,
-  fast: FAST,
-  demo: FAST && !!process.env.MARGARET_DEMO,
-  bounds: screen.getPrimaryDisplay().workArea,
-}));
-ipcMain.handle('get-state', () => readState());
+// These two answer right away, because the page needs them before it can set anything up.
+ipcMain.on('get-config', (e) => {
+  e.returnValue = {
+    config,
+    storyUrl: pathToFileURL(storyDir + path.sep).href,
+    fast: FAST,
+    demo: FAST && !!process.env.MARGARET_DEMO,
+    bounds: screen.getPrimaryDisplay().workArea,
+  };
+});
+ipcMain.on('get-state', (e) => { e.returnValue = readState(); });
 ipcMain.on('set-state', (_e, patch) => {
   patchState(patch);
   if ('nextScene' in patch) buildMenu();   // "Skip the story" goes away once it's over
@@ -349,4 +368,6 @@ app.whenReady().then(() => {
 });
 
 app.on('window-all-closed', (e) => e.preventDefault());
-app.on('before-quit', () => { try { warper?.kill(); } catch {} });
+app.on('before-quit', () => {
+  try { warper?.kill(); } catch {}
+});

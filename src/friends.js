@@ -32,21 +32,31 @@
   // step: 0 or 1 (which foot is up), still: both down, honk: beak open
   function duck({ step = 0, still = false, honk = false } = {}) {
     const g = new Array(DUCK.W * DUCK.H).fill(null);
-    const set = (x, y, c) => { if (x >= 0 && y >= 0 && x < DUCK.W && y < DUCK.H) g[y * DUCK.W + x] = c; };
+    const set = (x, y, c) => {
+      if (x >= 0 && y >= 0 && x < DUCK.W && y < DUCK.H) g[y * DUCK.W + x] = c;
+    };
     const foot = (x, up, c) => {
       const bottom = 24 - (up ? 2 : 0);
       for (let y = 20; y <= bottom; y++) set(x, y, c);
       for (let i = 0; i < 4; i++) set(x + i, bottom, c);
     };
-    if (still) { foot(8, false, 'Y'); foot(11, false, 'y'); }
-    else if (step === 0) { foot(6, true, 'Y'); foot(12, false, 'y'); }
+    if (still) {
+      foot(8, false, 'Y'); foot(11, false, 'y');
+    }
+    else if (step === 0) {
+      foot(6, true, 'Y'); foot(12, false, 'y');
+    }
     else { foot(11, false, 'Y'); foot(7, true, 'y'); }
     const bob = !still && step === 1 ? 1 : 0;
-    BODY.forEach((row, y) => [...row].forEach((c, x) => { if (c !== '.') set(x, y + bob, c); }));
+    BODY.forEach((row, y) => [...row].forEach((c, x) => {
+      if (c !== '.') set(x, y + bob, c);
+    }));
     const beak = honk
       ? ['ooooo.', 'yyyyyo', 'yoooo.', 'yyyo..', 'ooo...']
       : ['ooo...', 'yyyoo.', 'YYYYYo', 'ooooo.'];
-    beak.forEach((row, j) => [...row].forEach((c, i) => { if (c !== '.') set(19 + i, 2 + j + bob, c); }));
+    beak.forEach((row, j) => [...row].forEach((c, i) => {
+      if (c !== '.') set(19 + i, 2 + j + bob, c);
+    }));
     return g;
   }
 

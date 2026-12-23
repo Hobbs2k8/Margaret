@@ -163,10 +163,22 @@ Everything in [`design/`](design) is exported from the game's own drawing code. 
 ```
 src/
   main.js       the see-through window, menu, login item, saved progress
-  app.js        her brain: walking, story, antics, clicks
-  pixel.js      draws Margaret
-  friends.js    draws the duck and the rock
-  pixfont.js    pixel font, emotes and speech bubbles
+  app.js        the main loop, and where everything starts
+  body.js       walking, hopping, and the swing of her bandana
+  antics.js     what she gets up to on her own
+  duck.js       the duck, and running away from it
+  rock.js       her rock
+  skating.js    ice skating
+  story.js      plays the scenes in story.yaml
+  windows.js    the notes and photos she drags in
+  bubble.js     her speech bubble
+  mouse.js      clicking her, and staying out of the way
+  draw.js       puts it all on screen
+  effects.js    hearts, emotes, paw prints
+  setup.js      settings and small helpers
+  pixel.js      Margaret's pixel art
+  friends.js    the duck's and the rock's
+  pixfont.js    the pixel font
 story.example/  the sample story
 design/         sprites, palette and GIFs
 scripts/        build and export tools

@@ -115,16 +115,26 @@
   function glyph(ch) {
     if (cache[ch] !== undefined) return cache[ch];
     let def = G[ch];
-    if (!def) { cache[ch] = null; return null; }
+    if (!def) {
+      cache[ch] = null; return null;
+    }
     let color = null;
-    if (typeof def === 'object') { color = def.color; def = def.rows; }
+    if (typeof def === 'object') {
+      color = def.color; def = def.rows;
+    }
     const rows = def.split(' ');
     while (rows.length < 8) rows.push('.....');
     // trim empty columns so letters are proportionally spaced
     let l = 5, r = -1;
-    rows.forEach((row) => { for (let x = 0; x < 5; x++) if (row[x] === '#') { l = Math.min(l, x); r = Math.max(r, x); } });
+    rows.forEach((row) => {
+      for (let x = 0; x < 5; x++) if (row[x] === '#') {
+        l = Math.min(l, x); r = Math.max(r, x);
+      }
+    });
     const px = [];
-    rows.forEach((row, y) => { for (let x = l; x <= r; x++) if (row[x] === '#') px.push([x - l, y]); });
+    rows.forEach((row, y) => {
+      for (let x = l; x <= r; x++) if (row[x] === '#') px.push([x - l, y]);
+    });
     cache[ch] = { w: r - l + 1, px, color };
     return cache[ch];
   }
@@ -142,7 +152,11 @@
     }
     // tidy doubled spaces left behind by dropped emoji
     const tidy = [];
-    for (const t of out) if (!(t === ' ' && (tidy.length === 0 || tidy[tidy.length - 1] === ' ' || tidy[tidy.length - 1] === '\n'))) tidy.push(t);
+    for (const t of out) {
+      const before = tidy[tidy.length - 1];
+      const extra = t === ' ' && (!tidy.length || before === ' ' || before === '\n');
+      if (!extra) tidy.push(t);
+    }
     while (tidy.length && tidy[tidy.length - 1] === ' ') tidy.pop();
     return tidy;
   }
@@ -150,7 +164,10 @@
   const SPACE = 3, GAP = 1, LINE = 10;
   function width(tks) {
     let w = 0;
-    tks.forEach((t, i) => { w += t === ' ' ? SPACE : glyph(t).w; if (i < tks.length - 1) w += GAP; });
+    tks.forEach((t, i) => {
+      w += t === ' ' ? SPACE : glyph(t).w;
+      if (i < tks.length - 1) w += GAP;
+    });
     return w;
   }
 
@@ -168,7 +185,11 @@
     };
     for (const t of tks) {
       if (t === ' ') flushWord();
-      else if (t === '\n') { flushWord(); lines.push(line); line = []; }
+      else if (t === '\n') {
+        flushWord();
+        lines.push(line);
+        line = [];
+      }
       else word.push(t);
     }
     flushWord();
@@ -182,10 +203,13 @@
     for (const off of passes) {
       let cx = x;
       for (const t of tks) {
-        if (t === ' ') { cx += (SPACE + GAP) * u; continue; }
+        if (t === ' ') {
+          cx += (SPACE + GAP) * u; continue;
+        }
         const g = glyph(t);
         ctx.fillStyle = off ? outlineColor : (g.color || color);
-        for (const [px, py] of g.px) ctx.fillRect(cx + (px + (off ? off[0] : 0)) * u, y + (py + (off ? off[1] : 0)) * u, u, u);
+        const [dx, dy] = off || [0, 0];
+        for (const [px, py] of g.px) ctx.fillRect(cx + (px + dx) * u, y + (py + dy) * u, u, u);
         cx += (g.w + GAP) * u;
       }
     }
@@ -203,21 +227,32 @@
   function drawBubble(ctx, lines, u, tailX, opts = {}) {
     const ink = opts.ink || '#3a2028', paper = opts.paper || '#fff8ec', shadow = opts.shadow || 'rgba(58,32,40,0.28)';
     const { w, h } = bubbleSize(opts.sizeLines || lines);
-    const R = (x, y, ww, hh, c) => { ctx.fillStyle = c; ctx.fillRect(x * u, y * u, ww * u, hh * u); };
+    const R = (x, y, ww, hh, c) => {
+      ctx.fillStyle = c; ctx.fillRect(x * u, y * u, ww * u, hh * u);
+    };
     // hard pixel drop shadow
     R(2, 2, w - 1, h - 1, shadow);
     // border with notched corners, then paper
     R(1, 0, w - 2, h, ink); R(0, 1, w, h - 2, ink);
     R(1, 1, w - 2, h - 2, paper);
-    R(1, 1, 1, 1, ink); R(w - 2, 1, 1, 1, ink); R(1, h - 2, 1, 1, ink); R(w - 2, h - 2, 1, 1, ink);
+    R(1, 1, 1, 1, ink);
+    R(w - 2, 1, 1, 1, ink);
+    R(1, h - 2, 1, 1, ink);
+    R(w - 2, h - 2, 1, 1, ink);
     // stepped tail
     const tx = Math.max(4, Math.min(w - 7, Math.round(tailX) - 2));
     R(tx + 1, h - 1, 3, 1, paper);
     R(tx, h - 1, 1, 1, ink); R(tx + 4, h - 1, 1, 1, ink);
-    R(tx, h, 1, 1, ink); R(tx + 1, h, 2, 1, paper); R(tx + 3, h, 1, 1, ink);
-    R(tx, h + 1, 1, 1, ink); R(tx + 1, h + 1, 1, 1, paper); R(tx + 2, h + 1, 1, 1, ink);
+    R(tx, h, 1, 1, ink);
+    R(tx + 1, h, 2, 1, paper);
+    R(tx + 3, h, 1, 1, ink);
+    R(tx, h + 1, 1, 1, ink);
+    R(tx + 1, h + 1, 1, 1, paper);
+    R(tx + 2, h + 1, 1, 1, ink);
     R(tx, h + 2, 2, 1, ink);
-    R(tx + 4, h, 1, 1, shadow); R(tx + 3, h + 1, 1, 1, shadow); R(tx + 2, h + 2, 1, 1, shadow);
+    R(tx + 4, h, 1, 1, shadow);
+    R(tx + 3, h + 1, 1, 1, shadow);
+    R(tx + 2, h + 2, 1, 1, shadow);
     // text
     lines.forEach((ln, i) => drawTokens(ctx, ln, (1 + PAD) * u, (1 + PAD + i * LINE) * u, u, ink, null));
     return { w: w + 1, h: h + TAIL_H };

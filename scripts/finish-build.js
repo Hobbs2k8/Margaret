@@ -6,7 +6,9 @@ const path = require('path');
 
 const dist = path.join(__dirname, '..', 'dist');
 const dir = fs.readdirSync(dist).find((d) => d.startsWith('mac') && fs.existsSync(path.join(dist, d, 'Margaret.app')));
-if (!dir) { console.error('Could not find Margaret.app in dist/'); process.exit(1); }
+if (!dir) {
+  console.error('Could not find Margaret.app in dist/'); process.exit(1);
+}
 const appPath = path.join(dist, dir, 'Margaret.app');
 
 console.log('Signing (ad-hoc)…', appPath);
@@ -30,7 +32,9 @@ fs.rmSync(check, { recursive: true, force: true });
 fs.mkdirSync(check);
 execFileSync('unzip', ['-q', zip, '-d', check], { stdio: 'inherit' });
 const stray = execFileSync('find', [check, '-name', '._*']).toString().trim();
-if (stray) { console.error('Zip has stray ._ files:\n' + stray); process.exit(1); }
+if (stray) {
+  console.error('Zip has stray ._ files:\n' + stray); process.exit(1);
+}
 execFileSync('codesign', ['--verify', '--deep', '--strict', path.join(check, 'Margaret', 'Margaret.app')], { stdio: 'inherit' });
 fs.rmSync(check, { recursive: true, force: true });
 fs.rmSync(pack, { recursive: true, force: true });
