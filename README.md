@@ -132,7 +132,7 @@ She comes back at login by default. Turn that off with **Visit when I log in** i
 Quit from her menu, then delete:
 
 - `Margaret.app`
-- `~/Library/LaunchAgents/com.arnav.margaret.plist`
+- `~/Library/LaunchAgents/com.[name].margaret.plist`
 - `~/Library/Application Support/Margaret`
 
 </details>
