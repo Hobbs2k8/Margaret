@@ -1,0 +1,49 @@
+MARGARET
+========
+
+Hi! Someone small and fluffy is waiting in here for you.
+
+
+HOW TO OPEN HER
+---------------
+1. Drag Margaret into your Applications folder.
+2. Double-click Margaret.
+3. Your Mac will say it can't verify the app. Just click "Done".
+   (Not "Move to Trash"! She'd be sad)
+4. If it doesn't open, open System Settings > Privacy & Security and scroll down until you see
+   "Margaret" was blocked. Click "Open Anyway" and enter your Mac password.
+5. If it asks one more time, click "Open Anyway" or "Open".
+
+Then wait a few seconds and watch your screen.
+
+
+ONCE SHE'S HERE
+---------------
+- She'll bring you things. You can drag them around.
+- When you're done with one, close it with the red dot and she'll bring
+  the next.
+- Click on her to say hi.
+- After that she just lives on your desktop.
+- If you want no story just right-click her (or click the little paw in
+  your menu bar) and pick "Skip the story". You can replay it any time.
+
+
+SHE WON'T GET IN YOUR WAY
+-------------------------
+- You can click and type in your other apps like normal, right through the
+  empty space around her.
+- She might steal your cursor, but only if you haven't touched your computer
+  for a bit. Move the mouse and she lets go. You can also turn this off in
+  her menu.
+- If you need her gone for a while pick "Quit" in her menu or open terminal and type in killall Margaret
+
+
+THE LITTLE PAW IN YOUR MENU BAR
+-------------------------------
+- Send in the duck: she's scared of birds (works once the story is over)
+- Give her a rock: she loves rocks (works once the story is over)
+- Skip the story: just Margaret
+- Replay the story: see everything again from the start
+- Visit when I log in: choose whether she comes back when you restart
+- Let her steal the cursor: turn it off if she's being too naughty
+- Quit: send her home for now (open Margaret again to bring her back)

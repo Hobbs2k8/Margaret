@@ -1,0 +1,131 @@
+# ─────────────────────────────────────────────────────────────
+#  Margaret's story 🐾
+#  This is the only file you need to edit. Lines starting with # are notes.
+#
+#  Placeholders you can use in any text:
+#    {name}       → her name            {you} → your name
+#    {character}  → Margaret            {age} → how old she's turning
+#    any key under "words:" below, e.g. {place}
+# ─────────────────────────────────────────────────────────────
+
+her_name: Sam
+your_name: Alex
+her_birthday: "2000-06-15"
+
+# Blank = Margaret appears as soon as the app is opened.
+# (Or set a date like "2027-06-15" and she stays hidden until then.)
+appear_on: ""
+appear_at_time: "08:00"        # only used if appear_on has a date
+
+# Each next scene starts when they close the note/photo from the one before.
+first_scene_delay_seconds: 1   # after she appears, how long before scene 1 starts
+
+character:
+  name: Margaret
+  fur_color: "#e0782f"         # red panda orange
+  bandana_letters: "#a81c30"   # the red S on her white bandana
+  size: 1                      # 1 = normal, 1.3 = bigger, 0.8 = smaller
+
+# Your own placeholders. Use them as {place}, etc.
+words:
+  place: "the beach"           # used in scene 2
+
+# ── Mischief borrowed from Desktop Goose ──
+# The *_lines here are tiny pixel emotes that float up from her head.
+# Keep them short: a few characters works best. ♥ draws a pink pixel heart.
+mischief:
+  steal_cursor: true                 # she runs over, grabs the mouse pointer and drags it a bit
+  steal_cursor_every_minutes: 12     # at most this often, and only when nobody is using the computer
+  cursor_lines: [">:3", "hehe", "mine!", "^w^"]
+  paw_prints: true                   # she gets muddy paws and leaves little prints that fade
+  paw_prints_every_minutes: 9
+  paw_print_lines: ["!?", "oops", "*squish*"]
+
+# ── Silly antics (between scenes) ──
+antics:
+  enabled: true
+  every_minutes: 5        # at most one antic (zoomies, tail-chasing, tripping, hearts) this often
+  zoomies_lines: ["!!!", "nyoom", "=3"]
+  tail_chase_lines: ["?", "@_@", "!?"]
+  trip_lines: ["x_x", "oof", "..."]
+  skate: true             # she goes ice skating
+  skate_lines: ["wheee", "weee!", "look!!"]
+  duck: true              # a duck barges in and chases her. she's scared of birds.
+  duck_lines: ["HONK", "honk!", "HONK HONK"]
+  scared_lines: ["!!!", "bird!!", "AAAA"]
+  rock: true              # she finds a rock, picks it up, and pushes it around
+  rock_lines: ["my rock ♥", "rock!!", "good rock"]
+
+# ─────────────────────────────────────────────────────────────
+#  SCENES — play in order. Closing the note/photo brings the next one.
+#  Steps:
+#    - say: "text"                  (or a list of lines)
+#    - note: "text"                 (or with title / from, see below; title = the window name)
+#        In a note's "text: |" block, write each paragraph on ONE line —
+#        it wraps by itself. A blank line starts a new paragraph.
+#    - photo: us.jpg                (file goes in story/photos/)
+#    - hearts: 10                   (how many)
+#    - skate: 10                    (she ice skates for this many seconds)
+#    - walk: center | left | right | random | offscreen | {x: 0.3, y: 0.7}
+#    - run:  (same as walk, but faster)
+#    - wait: 3                      (seconds)
+#    - hop: 2                       (how many hops)
+# ─────────────────────────────────────────────────────────────
+scenes:
+
+  - name: Arrival
+    steps:
+      - walk: center
+      - hop: 2
+      - say:
+          - "{name}!! Hi!! 👋"
+          - "It's me, {character}!! I live in your computer now."
+          - "{you} sent me. HAPPY BIRTHDAY!! 🎂"
+      - hearts: 12
+      - say: "Hold on, I have something for you. Don't go anywhere!"
+      - note:
+          title: "happy birthday.txt"
+          text: |
+            Happy {age}th birthday, {name}!
+
+            Write your own message here. Each paragraph goes on one line.
+          from: "— {you}"
+      - say: "When you're done, close it with the red dot and I'll bring you the next thing 📬"
+
+  - name: A photo
+    steps:
+      - say: "Psst. {name}. I found something from {place}…"
+      - photo: beach.png
+      - hearts: 8
+
+  - name: Finale
+    steps:
+      - walk: center
+      - say: "Okay, one last delivery. This is the important one."
+      - note:
+          title: "coupon.txt"
+          text: |
+            ~ COUPON ~
+
+            GOOD FOR:
+            one ice skating trip
+          from: "— {you}"
+      - say: "ICE SKATING?! Wait, I can do that! Watch me!!"
+      - skate: 10
+      - say: "I'll stay right here and look after your desktop 🐾"
+      - hearts: 20
+
+# Things she says when clicked (picked at random, no repeats until all are used)
+click_lines:
+  - "hi {name}!! 👋"
+  - "HEY. that's my tummy."
+  - "happy birthday!! did I say that already? happy birthday!"
+  - "I'm a professional red panda. I have a business card. I ate it."
+  - "{you} says hi too 💕"
+  - "boop! ...wait, I'm supposed to boop YOU"
+  - "I'm not short, I'm fun-sized"
+  - "do you have any snacks? asking for a friend. the friend is me."
+  - "*aggressive red panda noises*"
+  - "I fought a bee once. we're friends now."
+  - "click me again. I dare you."
+  - "I've been stuck on this desktop for hours. send bamboo."

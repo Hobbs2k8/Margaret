@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.DS_Store
+
+# your own story, photos and instructions stay on your computer
+/story/
+/instructions.readme.txt

@@ -1,0 +1,50 @@
+{
+  "name": "margaret",
+  "productName": "Margaret",
+  "version": "1.0.0",
+  "description": "A little red panda who lives on your desktop.",
+  "main": "src/main.js",
+  "private": true,
+  "scripts": {
+    "prestart": "node scripts/setup-story.js",
+    "start": "electron .",
+    "pretest-story": "node scripts/setup-story.js",
+    "test-story": "MARGARET_FAST=1 electron .",
+    "prebuild": "node scripts/setup-story.js",
+    "build": "electron-builder --mac dir --universal && node scripts/finish-build.js",
+    "design": "node scripts/make-design.js"
+  },
+  "dependencies": {
+    "js-yaml": "^4.1.0"
+  },
+  "devDependencies": {
+    "electron": "^45.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.arnav.margaret",
+    "productName": "Margaret",
+    "copyright": "Made with love by Arnav",
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "story",
+        "to": "story"
+      }
+    ],
+    "mac": {
+      "category": "public.app-category.entertainment",
+      "identity": null,
+      "icon": "build/icon.png",
+      "extendInfo": {
+        "LSUIElement": true
+      }
+    },
+    "directories": {
+      "output": "dist"
+    }
+  }
+}
