@@ -16,10 +16,18 @@ I made her as a birthday present. You can use her to make one too.
 
 ## Meet Margaret
 
-| | | |
-|:---:|:---:|:---:|
-| <img src="design/walk.gif" width="250" alt="Margaret walking"><br>**Wanders** around your screen | <img src="design/delivery.gif" width="250" alt="Margaret dragging in a note"><br>**Delivers** notes and photos | <img src="design/duck.gif" width="250" alt="A duck chasing Margaret"><br>**Flees** from the duck |
-| <img src="design/rock.gif" width="250" alt="Margaret pushing a rock"><br>**Loves** her rock | <img src="design/skate.gif" width="250" alt="Margaret ice skating"><br>**Skates** when she's happy | <img src="design/nap.gif" width="250" alt="Margaret asleep"><br>**Naps** a lot |
+<table>
+  <tr>
+    <td align="center"><img src="design/walk.gif" width="240" alt="Margaret walking"><br><b>Wanders</b> around your screen</td>
+    <td align="center"><img src="design/delivery.gif" width="240" alt="Margaret dragging in a note"><br><b>Delivers</b> notes and photos</td>
+    <td align="center"><img src="design/duck.gif" width="240" alt="A duck chasing Margaret"><br><b>Flees</b> from the duck</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="design/rock.gif" width="240" alt="Margaret pushing a rock"><br><b>Loves</b> her rock</td>
+    <td align="center"><img src="design/skate.gif" width="240" alt="Margaret ice skating"><br><b>Skates</b> when she's happy</td>
+    <td align="center"><img src="design/nap.gif" width="240" alt="Margaret asleep"><br><b>Naps</b> a lot</td>
+  </tr>
+</table>
 
 **Things to try**
 
